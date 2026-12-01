@@ -1,70 +1,55 @@
-/* Editor surface */
-.essay-editor:focus-within {
-  border-color: var(--cui-primary) !important;
-  box-shadow: 0 0 0 0.2rem rgba(var(--cui-primary-rgb), 0.2);
+/* CKEditor 5 essay editor: follow the CoreUI theme (light and dark) and size the writing area. */
+.essay-editor-ck {
+  --ck-color-base-background: var(--cui-body-bg);
+  --ck-color-base-foreground: var(--cui-tertiary-bg);
+  --ck-color-base-border: var(--cui-border-color);
+  --ck-color-text: var(--cui-body-color);
+  --ck-color-toolbar-background: var(--cui-tertiary-bg);
+  --ck-color-toolbar-border: var(--cui-border-color);
+  --ck-color-focus-border: var(--cui-primary);
 }
 
-.essay-editor__content {
-  min-height: 200px;
-  max-height: 60vh;
+/* Behaves like a <textarea>: a fixed starting height, scrolling inside when the answer is longer, and a
+   drag handle at the bottom-right corner to make the writing area taller (or shorter, down to the minimum). */
+.essay-editor-ck .ck-editor__editable_inline {
+  height: 240px;
+  min-height: 120px;
+  max-height: none;
   overflow-y: auto;
+  resize: vertical;
   padding: 0.75rem;
-  outline: none;
 }
 
-/* Shared by the editor and by any read-only view of the saved HTML
-   (wrap that view in <div className="essay-html" dangerouslySetInnerHTML=... />). */
-.essay-editor__content p,
+/* Saved answers are shown elsewhere as plain HTML (wrap that view in <div className="essay-html">).
+   CKEditor wraps a table in <figure class="table">; remove the browser's default figure margins. */
+.essay-html figure {
+  margin: 0 0 0.5rem 0;
+}
 .essay-html p {
   margin: 0 0 0.5rem;
 }
-
-.essay-editor__content ul,
-.essay-editor__content ol,
 .essay-html ul,
 .essay-html ol {
   padding-left: 1.5rem;
   margin-bottom: 0.5rem;
 }
-
-.essay-editor__content table,
 .essay-html table {
   border-collapse: collapse;
   width: 100%;
   margin: 0.5rem 0 1rem;
-  table-layout: fixed;
 }
-
-.essay-editor__content th,
-.essay-editor__content td,
 .essay-html th,
 .essay-html td {
   border: 1px solid var(--cui-border-color);
   padding: 0.35rem 0.5rem;
   vertical-align: top;
-  min-width: 3rem;
-  position: relative;
 }
-
-.essay-editor__content th,
 .essay-html th {
   background: var(--cui-tertiary-bg);
   font-weight: 600;
   text-align: left;
 }
-
-.essay-editor__content td > p,
-.essay-editor__content th > p,
 .essay-html td > p,
 .essay-html th > p {
   margin: 0;
-}
-
-/* TipTap highlights selected cells with this class */
-.essay-editor__content .selectedCell::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(var(--cui-primary-rgb), 0.15);
-  pointer-events: none;
 }

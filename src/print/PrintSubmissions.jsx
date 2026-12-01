@@ -68,6 +68,7 @@ const PRINT_CSS = `
   .ps-none { margin: 1mm 0 0 6.5mm; font-style: italic; font-size: 10pt; }
 
   .ps-answer { margin-left: 9mm; border: 1px solid #000; padding: 2mm 3mm; min-height: 12mm; }
+  .ps-answer figure { margin: 0 0 2mm 0; }   /* CKEditor wraps tables in <figure class="table"> */
   .ps-answer p { margin: 0 0 2mm 0; }
   .ps-answer ul, .ps-answer ol { margin: 0 0 2mm 0; padding-left: 6mm; }
   .ps-answer table { border-collapse: collapse; width: 100%; margin: 1mm 0 3mm 0; }
@@ -184,7 +185,7 @@ const PrintSheet = ({ data, submission }) => {
       <tbody>
         <tr className="ps-row--keep">
           <td>
-            <h1 className="ps-title">{data.examTitle}</h1>
+            <h1 className="ps-title">{data.examTitle} Examination</h1>
           </td>
         </tr>
         {questions.map((q, i) => (

@@ -79,6 +79,7 @@ const TYPE_LABELS = {
 }
 
 const ESSAY_CSS = `
+.grading-essay figure { margin: 0 0 .5rem; }   /* CKEditor wraps tables in <figure class="table"> */
 .grading-essay p { margin: 0 0 .5rem; }
 .grading-essay ul, .grading-essay ol { padding-left: 1.5rem; margin-bottom: .5rem; }
 .grading-essay table { border-collapse: collapse; width: 100%; margin: .5rem 0; }

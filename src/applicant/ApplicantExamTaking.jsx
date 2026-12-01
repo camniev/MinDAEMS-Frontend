@@ -23,6 +23,7 @@ import {
   cilDescription,
   cilFlagAlt,
   cilFullscreen,
+  cilListNumbered,
   cilSend,
   cilWarning,
 } from '@coreui/icons'
@@ -289,6 +290,8 @@ const ApplicantExamTaking = () => {
   const [submittedAt, setSubmittedAt] = useState(null)
   // "Flag for review" marks. Local to this screen only: not saved, and cleared on refresh.
   const [flagged, setFlagged] = useState({})
+  // Question navigator on the right. Hiding it gives the questions the full width.
+  const [navOpen, setNavOpen] = useState(true)
 
   // Reference PDF viewer. Shown in a modal on this page: opening a new tab would
   // leave the exam page (and its full screen), which this exam doesn't allow.
@@ -697,15 +700,35 @@ const ApplicantExamTaking = () => {
     <>
       <PortalShell subtitle="Examination in Progress" hud={hud} progress={progressPct}>
         <CRow className="g-4 mx-auto w-100 pb-5" style={{ maxWidth: 1152 }}>
-          <CCol lg={isFullscreen ? 8 : 12}>
+          <CCol lg={isFullscreen && navOpen ? 8 : 12}>
             <CCard className="mb-3 shadow-sm">
-              <CCardBody className="p-4">
-                <h4 className="fw-bolder mb-1">{session.examTitle}</h4>
-                <div className="small text-body-secondary">
-                  {total} questions · {totalPoints} points
+              <CCardBody className="p-4 d-flex flex-wrap align-items-start justify-content-between gap-3">
+                <div>
+                  <h4 className="fw-bolder mb-1">{session.examTitle}</h4>
+                  <div className="small text-body-secondary">
+                    {total} questions · {totalPoints} points
+                  </div>
                 </div>
+                {isFullscreen && (
+                  <CButton
+                    color="secondary"
+                    variant="outline"
+                    size="sm"
+                    aria-expanded={navOpen}
+                    aria-controls="question-navigator"
+                    onClick={() => setNavOpen((open) => !open)}
+                  >
+                    <CIcon icon={cilListNumbered} className="me-1" />
+                    {navOpen ? 'Hide navigator' : 'Show navigator'}
+                  </CButton>
+                )}
               </CCardBody>
             </CCard>
+
+            {/* The save status normally lives in the navigator; keep a failed save visible when it is hidden. */}
+            {isFullscreen && !navOpen && saveState === 'error' && (
+              <CAlert color="danger">{saveStatus}</CAlert>
+            )}
 
             {submitError && !confirmOpen && (
               <CAlert color="danger" className="d-flex justify-content-between align-items-center">
@@ -777,8 +800,8 @@ const ApplicantExamTaking = () => {
             )}
           </CCol>
 
-          {isFullscreen && (
-            <CCol lg={4}>
+          {isFullscreen && navOpen && (
+            <CCol lg={4} id="question-navigator">
               <div className="position-sticky" style={{ top: 0 }}>
                 <CCard className="shadow-sm">
                   <CCardBody className="p-4">
