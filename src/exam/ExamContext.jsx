@@ -483,7 +483,7 @@ export const ExamProvider = ({ children }) => {
           throw new Error(await extractErrorMessage(response, 'Failed to remove applicant from roster.'))
         }
         await fetchExams()
-        toast('Applicant removed from roster.', 'info')
+        toast('Applicant removed from roster.', 'success')
       } catch (error) {
         console.error('Failed to remove applicant:', error)
         toast(error.message || 'Failed to remove applicant from roster.', 'error')
