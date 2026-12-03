@@ -32,6 +32,7 @@ import {
 import { useExam } from 'src/exam/ExamContext'
 import { APPLICANT_COLOR } from 'src/exam/data'
 import { usePrintSubmissions } from 'src/print/PrintSubmissions'
+import ExamIncidentsReport from './ExamIncidentsReport' // keep this file next to Applicants.jsx
 
 const STATUSES = ['all', 'Invited', 'Registered', 'Completed']
 
@@ -273,6 +274,10 @@ const Applicants = () => {
           <span>Auto-saves changes</span>
         </CCardFooter>
       </CCard>
+
+      {/* Full-screen exits and focus losses during this exam, per applicant. */}
+      <ExamIncidentsReport examId={selectedExam.id} live={selectedExam.status === 'Ongoing'} />
+
       {printHost}
     </>
   )
