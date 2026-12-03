@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react'
 import {
+  CAlert,
   CBadge,
   CButton,
   CCard,
@@ -304,9 +305,15 @@ const BuilderBody = () => {
   const [instructions, setInstructions] = useState(selectedExam.instructions || '')
   const [isSaving, setIsSaving] = useState(false)
 
+  // Once an exam has been opened (Ongoing) or finished (Closed / Archived) its questionnaire is
+  // read-only: applicants' answers are tied to the questions, and saving replaces every question.
+  // The server refuses the save as well (QuestionController); this just stops it being attempted.
+  const locked = selectedExam.status !== 'Upcoming'
+
   const total = selectedExam.questions.reduce((n, q) => n + (q.points || 0), 0)
 
   const handleSave = async () => {
+    if (locked) return
     setIsSaving(true)
     try {
       // saveQuestions() ends with a refetch from the server so the question
@@ -358,7 +365,13 @@ const BuilderBody = () => {
             <CButton color="success" size="sm" onClick={() => openPreview(selectedExam.id)}>
               <CIcon icon={cilMediaPlay} className="me-1" /> Applicant Preview
             </CButton>
-            <CButton color="primary" size="sm" onClick={handleSave} disabled={isSaving}>
+            <CButton
+              color="primary"
+              size="sm"
+              onClick={handleSave}
+              disabled={isSaving || locked}
+              title={locked ? 'The questionnaire is locked once the exam has been opened' : undefined}
+            >
               {isSaving ? (
                 <CSpinner size="sm" className="me-1" />
               ) : (
@@ -371,6 +384,17 @@ const BuilderBody = () => {
       </CCard>
 
       <div className="mx-auto" style={{ maxWidth: 900 }}>
+        {locked && (
+          <CAlert color="warning">
+            This exam is <strong>{selectedExam.status.toLowerCase()}</strong>, so its questionnaire is
+            read-only. Questions can&apos;t be changed once an exam has been opened, because
+            applicants&apos; answers are tied to them. You can still use Applicant Preview.
+          </CAlert>
+        )}
+
+        {/* A disabled fieldset disables every input, select, checkbox and button inside it, so the
+            whole editor (including Add Question, the PDF upload and Delete / Duplicate) locks at once. */}
+        <fieldset disabled={locked} className="border-0 p-0 m-0">
         <CCard className="mb-3 border-top-primary border-top-3">
           <CCardBody>
             <CFormInput
@@ -414,6 +438,7 @@ const BuilderBody = () => {
             </div>
           </CCardBody>
         </CCard>
+        </fieldset>
       </div>
     </>
   )

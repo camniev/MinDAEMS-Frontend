@@ -99,7 +99,7 @@ const Schedules = () => {
       ) : (
         <CRow className="g-4">
           {list.map((e) => (
-            <CCol md={6} lg={6} key={e.id}>
+            <CCol md={6} lg={4} key={e.id}>
               <CCard className="h-100">
                 <CCardBody className="d-flex flex-column justify-content-between">
                   <div>
@@ -154,10 +154,10 @@ const Schedules = () => {
                       <CButton
                         color="light"
                         size="sm"
-                        title="Edit Questionnaire"
+                        title={e.status === 'Upcoming' ? 'Edit Questionnaire' : 'View Questionnaire (read-only)'}
                         onClick={() => go(e.id, '/builder')}
                       >
-                        <CIcon icon={cilPencil} /> Form
+                        <CIcon icon={cilPencil} /> {e.status === 'Upcoming' ? 'Form' : 'View Form'}
                       </CButton>
                       <CButton
                         color="light"
