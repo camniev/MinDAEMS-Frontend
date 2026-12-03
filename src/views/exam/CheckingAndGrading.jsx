@@ -25,6 +25,8 @@ import {
   cilWarning,
   cilXCircle,
 } from '@coreui/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
 import { API_BASE_URL, extractErrorMessage } from 'src/assets/api/Api'
 import { usePrintSubmissions } from 'src/print/PrintSubmissions'
 import { AuthContext } from 'src/context/AuthContext'
@@ -540,8 +542,8 @@ const CheckingAndGrading = ({ initialExamId }) => {
     <>
       <style>{ESSAY_CSS}</style>
 
-      <CCard className="mb-4">
-        <CCardBody className="d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <CCard className="mb-4 p-1">
+        <CCardBody className="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div style={{ minWidth: '18rem', flex: '1 1 24rem', maxWidth: '36rem' }}>
             <label className="small fw-semibold text-uppercase text-body-secondary mb-1" htmlFor="grading-exam">
               Exam schedule to check
@@ -568,13 +570,12 @@ const CheckingAndGrading = ({ initialExamId }) => {
             {canAssign && (
               <CButton
                 color="secondary"
-                variant="outline"
-                size="sm"
+                size="sm"info
                 disabled={!examId}
                 onClick={() => setAssignOpen(true)}
                 title="Choose which checkers can check this exam schedule"
               >
-                Assign checkers
+                <FontAwesomeIcon icon={faPen} />Assign checkers
               </CButton>
             )}
             <div className="small text-body-secondary">
@@ -610,7 +611,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
       <CRow className="g-4 align-items-start">
         {/* ---------------- Roster ---------------- */}
         <CCol lg={4}>
-          <CCard>
+          <CCard className="pb-2">
             <CCardHeader className="d-flex align-items-center justify-content-between">
               <div>
                 <div className="fw-semibold">Examinee Submissions</div>

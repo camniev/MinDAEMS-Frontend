@@ -27,6 +27,8 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilClock, cilPaperPlane } from '@coreui/icons'
 import { useExam } from './ExamContext'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons'
 
 // Vite only inlines env vars that are (a) prefixed VITE_ and (b) read via
 // import.meta.env — `import.meta.ADD_NEW_EXAM_SCHEDULES_API_ENDPOINT` is
@@ -234,7 +236,10 @@ const CreateExamModal = () => {
     >
       <CForm noValidate onSubmit={submit}>
         <CModalHeader closeButton={!isSubmitting}>
-          <CModalTitle>{isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
+          <CModalTitle>
+            <FontAwesomeIcon icon={isEdit ? faPenToSquare : faPlus} className="pe-2" />
+            {isEdit ? 'Edit Examination' : 'Schedule New Examination'}
+          </CModalTitle>
         </CModalHeader>
         <CModalBody>
           {ongoing && (

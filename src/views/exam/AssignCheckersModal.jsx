@@ -13,7 +13,8 @@ import {
 } from '@coreui/react'
 import { API_BASE_URL, extractErrorMessage } from 'src/assets/api/Api'
 import { useAuthedFetch } from 'src/context/useAuthedFetch'
-
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
 // Pick which Checker accounts may check one exam schedule. For Administrators and Proctors.
 //   <AssignCheckersModal visible={open} examId={id} examTitle={title}
 //                        onClose={() => setOpen(false)} onSaved={() => …} />
@@ -90,10 +91,10 @@ const AssignCheckersModal = ({ visible, examId, examTitle, onClose, onSaved }) =
   return (
     <CModal visible={visible} alignment="center" backdrop="static" onClose={() => !saving && onClose()}>
       <CModalHeader>
-        <CModalTitle>Assign checkers</CModalTitle>
+        <CModalTitle><FontAwesomeIcon icon={faPen} className="pe-2" />Assign Checkers</CModalTitle>
       </CModalHeader>
       <CModalBody>
-        <p className="small">
+        <p>
           Checkers ticked here can open <strong>{examTitle}</strong> in Checking &amp; Grading. A
           checker sees only the schedules assigned to them. Administrators and Proctors always see
           every schedule.
