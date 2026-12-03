@@ -46,10 +46,10 @@ const PRINT_CSS = `
   .ps-sheet > thead > tr > td, .ps-sheet > tbody > tr > td { padding: 0; vertical-align: top; }
 
   .ps-head {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm 8mm;
+    display: flex; flex-direction: column; gap: 2mm 8mm;
     font-size: 10pt; padding-bottom: 2mm; margin-bottom: 5mm; border-bottom: 1.5px solid #000;
   }
-  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; }
+  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; text-align: center; font-family: Arial, Helvetica, sans-serif; }
 
   .ps-q { margin: 0 0 5mm 0; }
   .ps-row--keep { break-inside: avoid; page-break-inside: avoid; }   /* a multiple-choice item (and the title) is never split; essays may continue on the next page */

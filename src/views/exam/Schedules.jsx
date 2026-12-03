@@ -99,7 +99,7 @@ const Schedules = () => {
       ) : (
         <CRow className="g-4">
           {list.map((e) => (
-            <CCol md={6} lg={4} key={e.id}>
+            <CCol md={6} lg={6} key={e.id}>
               <CCard className="h-100">
                 <CCardBody className="d-flex flex-column justify-content-between">
                   <div>
