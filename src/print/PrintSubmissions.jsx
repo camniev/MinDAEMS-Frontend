@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { API_BASE_URL, extractErrorMessage } from 'src/assets/api/Api'
 import { useAuthedFetch } from 'src/context/useAuthedFetch'
+import { headerBefore, indexSections } from 'src/exam/sections'
 
 // Printing of each applicant's questionnaire with their answers, using the browser's own
 // print dialog (so HR sets margins/printer there).
@@ -46,10 +47,16 @@ const PRINT_CSS = `
   .ps-sheet > thead > tr > td, .ps-sheet > tbody > tr > td { padding: 0; vertical-align: top; }
 
   .ps-head {
-    display: flex; flex-direction: column; gap: 2mm 8mm;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm 8mm;
     font-size: 10pt; padding-bottom: 2mm; margin-bottom: 5mm; border-bottom: 1.5px solid #000;
   }
-  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; text-align: center; font-family: Arial, Helvetica, sans-serif; }
+  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; }
+
+  /* The header where a part starts. It never ends a page on its own: it stays with the question below. */
+  .ps-section-row { break-after: avoid; page-break-after: avoid; }
+  .ps-section { border-bottom: 1.5px solid #000; padding-bottom: 1.5mm; margin: 2mm 0 4mm 0; }
+  .ps-section h2 { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; margin: 0; }
+  .ps-section p { font-size: 9.5pt; font-style: italic; margin: 1mm 0 0 0; white-space: pre-wrap; }
 
   .ps-q { margin: 0 0 5mm 0; }
   .ps-row--keep { break-inside: avoid; page-break-inside: avoid; }   /* a multiple-choice item (and the title) is never split; essays may continue on the next page */
@@ -160,6 +167,7 @@ const PrintQuestion = ({ index, question: q, answer }) => {
 const PrintSheet = ({ data, submission }) => {
   const answerByQ = Object.fromEntries(submission.answers.map((a) => [a.questionId, a]))
   const questions = [...data.questions].sort((a, b) => a.orderIndex - b.orderIndex)
+  const sectionById = indexSections(data.sections)
 
   return (
     <table className="ps-sheet">
@@ -185,16 +193,31 @@ const PrintSheet = ({ data, submission }) => {
       <tbody>
         <tr className="ps-row--keep">
           <td>
-            <h1 className="ps-title">{data.examTitle} Examination</h1>
+            <h1 className="ps-title">{data.examTitle}</h1>
           </td>
         </tr>
-        {questions.map((q, i) => (
-          <tr key={q.id} className={q.type === 'essay' ? undefined : 'ps-row--keep'}>
-            <td>
-              <PrintQuestion index={i} question={q} answer={answerByQ[q.id]} />
-            </td>
-          </tr>
-        ))}
+        {questions.map((q, i) => {
+          const section = headerBefore(questions, i, sectionById)
+          return (
+            <React.Fragment key={q.id}>
+              {section && (
+                <tr className="ps-section-row">
+                  <td>
+                    <div className="ps-section">
+                      <h2>{section.title}</h2>
+                      {section.description && <p>{section.description}</p>}
+                    </div>
+                  </td>
+                </tr>
+              )}
+              <tr className={q.type === 'essay' ? undefined : 'ps-row--keep'}>
+                <td>
+                  <PrintQuestion index={i} question={q} answer={answerByQ[q.id]} />
+                </td>
+              </tr>
+            </React.Fragment>
+          )
+        })}
       </tbody>
     </table>
   )

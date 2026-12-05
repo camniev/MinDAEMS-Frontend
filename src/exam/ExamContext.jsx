@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useToast } from 'src/context/ToastContext'
 import { AuthContext } from 'src/context/AuthContext'
 import { ROLES } from 'src/constants/roles'
+import { moveQuestion, orderedQuestions, toRoman, withDefaultSection } from './sections'
 
 const ExamContext = createContext(null)
 export const useExam = () => useContext(ExamContext)
@@ -64,7 +65,9 @@ const extractErrorMessage = async (response, fallback) => {
 // Builder.jsx expect something other than what the API actually sends
 // (e.g. an `applicantId` vs `applicantCode` mismatch), that'll need a matching
 // fix once there's a non-empty response to check against.
-const normalizeExam = (apiExam) => ({
+// Every exam gets at least one part (see sections.js), so the Builder always has somewhere to put a
+// question; exams saved before parts existed get a default one locally.
+const normalizeExam = (apiExam) => withDefaultSection({
   ...apiExam,
   id: apiExam.examId,
 })
@@ -196,7 +199,7 @@ export const ExamProvider = ({ children }) => {
           throw new Error(await extractErrorMessage(response, 'Failed to archive exam schedule.'))
         }
         await fetchExams()
-        toast('Exam schedule archived.', 'info')
+        toast('Exam schedule archived.', 'success')
       } catch (error) {
         console.error('Failed to archive exam schedule:', error)
         toast(error.message || 'Failed to archive exam schedule.', 'error')
@@ -240,7 +243,7 @@ export const ExamProvider = ({ children }) => {
           throw new Error(await extractErrorMessage(response, 'Failed to close exam schedule.'))
         }
         await fetchExams()
-        toast('Exam schedule closed.', 'info')
+        toast('Exam schedule closed.', 'success')
       } catch (error) {
         console.error('Failed to close exam schedule:', error)
         toast(error.message || 'Failed to close exam schedule.', 'error')
@@ -266,7 +269,16 @@ export const ExamProvider = ({ children }) => {
     saveQuestions: async () => {
       if (!selectedExam) return
       const payload = {
-        questions: selectedExam.questions.map((q) => ({
+        // Parts in order. Their ids here are only labels that the questions below point at (a local
+        // placeholder for new ones); the server creates the real ids, like it does for questions.
+        sections: selectedExam.sections.map((s) => ({
+          id: s.id,
+          title: (s.title || '').trim() || 'Untitled Part',
+          description: s.description ?? '',
+        })),
+        // Sent part by part, so the order saved is the order shown.
+        questions: orderedQuestions(selectedExam).map((q) => ({
+          sectionId: q.sectionId,
           type: q.type,
           text: q.text,
           points: q.points,
@@ -341,7 +353,7 @@ export const ExamProvider = ({ children }) => {
             q.attachmentId === attachmentId ? { ...q, attachmentId: null } : q,
           ),
         }))
-        toast('PDF removed.', 'info')
+        toast('PDF removed.', 'success')
         return true
       } catch (error) {
         console.error('Failed to delete attachment:', error)
@@ -349,7 +361,53 @@ export const ExamProvider = ({ children }) => {
         return false
       }
     },
-    addQuestion: (type) => {
+    // Parts / sections. They are local edits until "Save Questionnaire", like the questions.
+    addSection: () => {
+      patchSelected((e) => {
+        const section = {
+          id: uid('s'),
+          title: `Part ${toRoman(e.sections.length + 1)}: New Section`,
+          description: '',
+        }
+        return { ...e, sections: [...e.sections, section] }
+      })
+      toast('New part added.', 'success')
+    },
+    updateSection: (sid, patch) =>
+      patchSelected((e) => ({
+        ...e,
+        sections: e.sections.map((s) => (s.id === sid ? { ...s, ...patch } : s)),
+      })),
+    moveSection: (sid, direction) =>
+      patchSelected((e) => {
+        const i = e.sections.findIndex((s) => s.id === sid)
+        const j = i + direction
+        if (i < 0 || j < 0 || j >= e.sections.length) return e
+        const sections = [...e.sections]
+        ;[sections[i], sections[j]] = [sections[j], sections[i]]
+        return { ...e, sections }
+      }),
+    // A part can't be left empty-handed: its questions move to the part above it (or below, for the first).
+    deleteSection: (sid) => {
+      if (!selectedExam || selectedExam.sections.length <= 1) {
+        return toast('At least one part must remain.', 'error')
+      }
+      const i = selectedExam.sections.findIndex((s) => s.id === sid)
+      const target = selectedExam.sections[i > 0 ? i - 1 : 1]
+      const moved = selectedExam.questions.filter((q) => q.sectionId === sid).length
+      patchSelected((e) => ({
+        ...e,
+        sections: e.sections.filter((s) => s.id !== sid),
+        questions: e.questions.map((q) => (q.sectionId === sid ? { ...q, sectionId: target.id } : q)),
+      }))
+      toast(moved > 0 ? `Part removed. Its ${moved} question(s) moved to "${target.title}".` : 'Part removed.', 'success')
+    },
+    moveQuestionToSection: (qid, sid) => {
+      patchSelected((e) => ({ ...e, questions: moveQuestion(e.questions, qid, sid) }))
+      toast('Question moved to the selected part.', 'success')
+    },
+    // sectionId: the part to add it to (the last part when omitted).
+    addQuestion: (type, sectionId) => {
       const opts = {
         mcq: [
           { text: 'Option 1', isCorrect: true },
@@ -365,16 +423,21 @@ export const ExamProvider = ({ children }) => {
         ],
         essay: [],
       }[type]
-      const q = {
-        id: uid('q'),
-        type,
-        text: 'New Question Prompt',
-        points: 5,
-        required: true,
-        attachmentId: null,
-        options: opts,
-      }
-      patchSelected((e) => ({ ...e, questions: [...e.questions, q] }))
+      patchSelected((e) => {
+        const target = sectionId ?? e.sections[e.sections.length - 1].id
+        const q = {
+          id: uid('q'),
+          sectionId: target,
+          type,
+          text: 'New Question Prompt',
+          points: 5,
+          required: true,
+          attachmentId: null,
+          options: opts,
+        }
+        // after the last question of that part, so it lands inside the part and not at the very end
+        return { ...e, questions: moveQuestion([...e.questions, { ...q, sectionId: '__new__' }], q.id, target) }
+      })
       toast('New question block added!', 'success')
     },
     duplicateQuestion: (qid) => {
@@ -387,11 +450,11 @@ export const ExamProvider = ({ children }) => {
         questions.splice(i + 1, 0, clone)
         return { ...e, questions }
       })
-      toast('Question duplicated.', 'info')
+      toast('Question duplicated.', 'success')
     },
     deleteQuestion: (qid) => {
       patchSelected((e) => ({ ...e, questions: e.questions.filter((q) => q.id !== qid) }))
-      toast('Question deleted.', 'info')
+      toast('Question deleted.', 'success')
     },
     updateQuestion: (qid, patch) => patchQuestion(qid, (q) => ({ ...q, ...patch })),
     addOption: (qid) =>

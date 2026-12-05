@@ -33,6 +33,8 @@ import { API_BASE_URL, extractErrorMessage, sendJson } from '../assets/api/Api'
 import EssayEditor from './EssayEditor'
 import { useExamIntegrityReporter } from './useExamIntegrityReporter'
 import PortalShell, { PortalCenter, PortalIcon } from './ExamPortalShell'
+import SectionBanner from 'src/exam/SectionBanner' // the header shown where each part starts
+import { headerBefore, indexSections } from 'src/exam/sections'
 
 // Answers are saved this long after the applicant stops changing something.
 const AUTOSAVE_DELAY_MS = 1000
@@ -632,6 +634,7 @@ const ApplicantExamTaking = () => {
 
   // phase === 'ready'
   const questions = session.questions
+  const sectionById = indexSections(session.sections)
   const total = questions.length
   const answerOf = (q) => answers[q.id] ?? EMPTY_ANSWER
   const missingRequired = questions
@@ -742,16 +745,20 @@ const ApplicantExamTaking = () => {
             {isFullscreen ? (
               <>
                 {questions.map((q, i) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    index={i}
-                    answer={answerOf(q)}
-                    updateAnswer={updateAnswer}
-                    onViewAttachment={openPdf}
-                    flagged={Boolean(flagged[q.id])}
-                    onToggleFlag={toggleFlag}
-                  />
+                  <React.Fragment key={q.id}>
+                    {headerBefore(questions, i, sectionById) && (
+                      <SectionBanner section={headerBefore(questions, i, sectionById)} />
+                    )}
+                    <QuestionCard
+                      question={q}
+                      index={i}
+                      answer={answerOf(q)}
+                      updateAnswer={updateAnswer}
+                      onViewAttachment={openPdf}
+                      flagged={Boolean(flagged[q.id])}
+                      onToggleFlag={toggleFlag}
+                    />
+                  </React.Fragment>
                 ))}
 
                 <CCard className="shadow">

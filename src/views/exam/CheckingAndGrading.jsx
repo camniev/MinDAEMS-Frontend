@@ -25,10 +25,10 @@ import {
   cilWarning,
   cilXCircle,
 } from '@coreui/icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPen } from '@fortawesome/free-solid-svg-icons'
 import { API_BASE_URL, extractErrorMessage } from 'src/assets/api/Api'
 import { usePrintSubmissions } from 'src/print/PrintSubmissions'
+import SectionBanner from 'src/exam/SectionBanner'
+import { headerBefore, indexSections } from 'src/exam/sections'
 import { AuthContext } from 'src/context/AuthContext'
 import { useAuthedFetch } from 'src/context/useAuthedFetch'
 import AssignCheckersModal from './AssignCheckersModal' // keep this file next to CheckingAndGrading.jsx
@@ -452,6 +452,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
     () => [...(detail?.questions ?? [])].sort((a, b) => a.orderIndex - b.orderIndex),
     [detail],
   )
+  const sectionById = useMemo(() => indexSections(detail?.sections), [detail])
   const answerByQ = useMemo(
     () => Object.fromEntries((detail?.answers ?? []).map((a) => [a.questionId, a])),
     [detail],
@@ -542,8 +543,8 @@ const CheckingAndGrading = ({ initialExamId }) => {
     <>
       <style>{ESSAY_CSS}</style>
 
-      <CCard className="mb-4 p-1">
-        <CCardBody className="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <CCard className="mb-4">
+        <CCardBody className="d-flex flex-wrap align-items-end justify-content-between gap-3">
           <div style={{ minWidth: '18rem', flex: '1 1 24rem', maxWidth: '36rem' }}>
             <label className="small fw-semibold text-uppercase text-body-secondary mb-1" htmlFor="grading-exam">
               Exam schedule to check
@@ -570,12 +571,13 @@ const CheckingAndGrading = ({ initialExamId }) => {
             {canAssign && (
               <CButton
                 color="secondary"
-                size="sm"info
+                variant="outline"
+                size="sm"
                 disabled={!examId}
                 onClick={() => setAssignOpen(true)}
                 title="Choose which checkers can check this exam schedule"
               >
-                <FontAwesomeIcon icon={faPen} />Assign checkers
+                Assign checkers
               </CButton>
             )}
             <div className="small text-body-secondary">
@@ -611,7 +613,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
       <CRow className="g-4 align-items-start">
         {/* ---------------- Roster ---------------- */}
         <CCol lg={4}>
-          <CCard className="pb-2">
+          <CCard>
             <CCardHeader className="d-flex align-items-center justify-content-between">
               <div>
                 <div className="fw-semibold">Examinee Submissions</div>
@@ -684,12 +686,12 @@ const CheckingAndGrading = ({ initialExamId }) => {
               {visibleEnrollments.map((e) => (
                 <CListGroupItem
                   key={e.examEnrollmentId}
-                  action
+                  role="button"
                   tabIndex={0}
                   active={e.examEnrollmentId === selectedId}
                   onClick={() => selectEnrollment(e.examEnrollmentId)}
                   onKeyDown={(ev) => ev.key === 'Enter' && selectEnrollment(e.examEnrollmentId)}
-                  className="text-start"
+                  className="text-start list-group-item-action"
                 >
                   <div className="fw-semibold text-truncate">{e.applicantName}</div>
                   <div className="small opacity-75 text-truncate">{e.email}</div>
@@ -785,14 +787,18 @@ const CheckingAndGrading = ({ initialExamId }) => {
               </CCard>
 
               {questions.map((q, i) => (
-                <QuestionCard
-                  key={q.id}
-                  index={i}
-                  question={q}
-                  answer={answerByQ[q.id]}
-                  mark={marks[q.id]}
-                  onMark={setMark}
-                />
+                <React.Fragment key={q.id}>
+                  {headerBefore(questions, i, sectionById) && (
+                    <SectionBanner variant="checker" section={headerBefore(questions, i, sectionById)} />
+                  )}
+                  <QuestionCard
+                    index={i}
+                    question={q}
+                    answer={answerByQ[q.id]}
+                    mark={marks[q.id]}
+                    onMark={setMark}
+                  />
+                </React.Fragment>
               ))}
 
               {notice && <CAlert color={notice.color}>{notice.text}</CAlert>}

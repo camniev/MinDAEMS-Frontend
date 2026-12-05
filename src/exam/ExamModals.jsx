@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
+import SectionBanner from './SectionBanner'
+import { headerBefore, indexSections, orderedQuestions } from './sections'
 import PropTypes from 'prop-types'
 import {
   CAlert,
@@ -27,8 +29,6 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilClock, cilPaperPlane } from '@coreui/icons'
 import { useExam } from './ExamContext'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faPenToSquare, faPlus } from '@fortawesome/free-solid-svg-icons'
 
 // Vite only inlines env vars that are (a) prefixed VITE_ and (b) read via
 // import.meta.env — `import.meta.ADD_NEW_EXAM_SCHEDULES_API_ENDPOINT` is
@@ -236,10 +236,7 @@ const CreateExamModal = () => {
     >
       <CForm noValidate onSubmit={submit}>
         <CModalHeader closeButton={!isSubmitting}>
-          <CModalTitle>
-            <FontAwesomeIcon icon={isEdit ? faPenToSquare : faPlus} className="pe-2" />
-            {isEdit ? 'Edit Examination' : 'Schedule New Examination'}
-          </CModalTitle>
+          <CModalTitle>{isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
         </CModalHeader>
         <CModalBody>
           {ongoing && (
@@ -574,6 +571,9 @@ const PreviewPaper = ({ exam, onSubmit }) => {
   }, [exam.durationMinutes])
 
   const total = exam.questions.reduce((n, q) => n + q.points, 0)
+  // the questions part by part, with a header where each part starts (as applicants will see them)
+  const ordered = orderedQuestions(exam)
+  const sectionById = indexSections(exam.sections)
   const timeUp = secs <= 0
 
   return (
@@ -615,8 +615,12 @@ const PreviewPaper = ({ exam, onSubmit }) => {
             No questions added to this questionnaire yet.
           </div>
         )}
-        {exam.questions.map((q, i) => (
-          <CCard className="mb-3" key={q.id}>
+        {ordered.map((q, i) => (
+          <React.Fragment key={q.id}>
+          {headerBefore(ordered, i, sectionById) && (
+            <SectionBanner section={headerBefore(ordered, i, sectionById)} />
+          )}
+          <CCard className="mb-3">
             <CCardBody>
               <div className="d-flex justify-content-between gap-3 mb-3">
                 <h6 className="mb-0">
@@ -647,6 +651,7 @@ const PreviewPaper = ({ exam, onSubmit }) => {
               )}
             </CCardBody>
           </CCard>
+          </React.Fragment>
         ))}
       </CModalBody>
       <CModalFooter className="justify-content-between">

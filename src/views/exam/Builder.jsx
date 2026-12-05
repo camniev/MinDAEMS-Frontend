@@ -14,6 +14,9 @@ import {
 import CIcon from '@coreui/icons-react'
 import {
   cilAlignLeft,
+  cilArrowBottom,
+  cilArrowTop,
+  cilLayers,
   cilCloudUpload,
   cilCopy,
   cilDescription,
@@ -205,8 +208,87 @@ const Options = ({ q }) => {
   )
 }
 
+// The header of one part: its title and directions, how many questions and points it holds, and the
+// buttons to add a question to it, move it, or delete it (its questions move to the neighbouring part).
+const SectionCard = ({ section, index, count, items, points }) => {
+  const { updateSection, moveSection, deleteSection, addQuestion } = useExam()
+  return (
+    <CCard className="bg-dark text-white border-0 border-start border-4 border-primary mb-3">
+      <CCardBody>
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div className="d-flex align-items-center gap-2">
+            <CBadge color="primary">
+              <CIcon icon={cilLayers} size="sm" className="me-1" />
+              Section {index + 1} of {count}
+            </CBadge>
+            <span className="small text-white-50">
+              {items} {items === 1 ? 'Item' : 'Items'} • {points} Pts
+            </span>
+          </div>
+          <div className="d-flex flex-wrap align-items-center gap-1">
+            <CButton size="sm" color="light" variant="outline" onClick={() => addQuestion('mcq', section.id)}>
+              <CIcon icon={cilPlus} size="sm" className="me-1" /> MCQ
+            </CButton>
+            <CButton size="sm" color="light" variant="outline" onClick={() => addQuestion('essay', section.id)}>
+              <CIcon icon={cilPlus} size="sm" className="me-1" /> Essay
+            </CButton>
+            <CButton
+              size="sm"
+              color="light"
+              variant="ghost"
+              disabled={index === 0}
+              title="Move part up"
+              aria-label="Move part up"
+              onClick={() => moveSection(section.id, -1)}
+            >
+              <CIcon icon={cilArrowTop} />
+            </CButton>
+            <CButton
+              size="sm"
+              color="light"
+              variant="ghost"
+              disabled={index === count - 1}
+              title="Move part down"
+              aria-label="Move part down"
+              onClick={() => moveSection(section.id, 1)}
+            >
+              <CIcon icon={cilArrowBottom} />
+            </CButton>
+            <CButton
+              size="sm"
+              color="danger"
+              variant="ghost"
+              disabled={count <= 1}
+              title={count <= 1 ? 'At least one part is required' : 'Delete part'}
+              aria-label="Delete part"
+              onClick={() => deleteSection(section.id)}
+            >
+              <CIcon icon={cilTrash} />
+            </CButton>
+          </div>
+        </div>
+        <CFormInput
+          className="bg-dark text-white border-secondary fw-bold mb-2"
+          placeholder="Part title (e.g. Part II: Essay)"
+          aria-label="Part title"
+          value={section.title}
+          onChange={(e) => updateSection(section.id, { title: e.target.value })}
+        />
+        <CFormInput
+          size="sm"
+          className="bg-dark text-white border-secondary"
+          placeholder="Directions for this part (optional)…"
+          aria-label="Part directions"
+          value={section.description ?? ''}
+          onChange={(e) => updateSection(section.id, { description: e.target.value })}
+        />
+      </CCardBody>
+    </CCard>
+  )
+}
+
 const QuestionCard = ({ q, index }) => {
-  const { selectedExam, updateQuestion, duplicateQuestion, deleteQuestion } = useExam()
+  const { selectedExam, updateQuestion, duplicateQuestion, deleteQuestion, moveQuestionToSection } = useExam()
   const attachments = selectedExam.attachments ?? []
   const linkMissing = q.attachmentId && !attachments.some((a) => a.id === q.attachmentId)
   return (
@@ -249,6 +331,26 @@ const QuestionCard = ({ q, index }) => {
           value={q.text}
           onChange={(e) => updateQuestion(q.id, { text: e.target.value })}
         />
+        {selectedExam.sections.length > 1 && (
+          <div className="d-flex align-items-center gap-2 mb-3">
+            <label className="small fw-semibold text-nowrap" htmlFor={`part-${q.id}`}>
+              <CIcon icon={cilLayers} className="me-1" />
+              Assign to Part:
+            </label>
+            <CFormSelect
+              id={`part-${q.id}`}
+              size="sm"
+              value={q.sectionId}
+              onChange={(e) => moveQuestionToSection(q.id, e.target.value)}
+            >
+              {selectedExam.sections.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </CFormSelect>
+          </div>
+        )}
         <div className="d-flex align-items-center gap-2 mb-3">
           <label className="small fw-semibold text-nowrap" htmlFor={`ref-${q.id}`}>
             <CIcon icon={cilDescription} className="me-1" />
@@ -299,6 +401,7 @@ const BuilderBody = () => {
     saveQuestionnaire,
     saveQuestions,
     addQuestion,
+    addSection,
     openPreview,
   } = useExam()
   const [title, setTitle] = useState(selectedExam.examTitle)
@@ -414,9 +517,35 @@ const BuilderBody = () => {
 
         <AttachmentsCard />
 
-        {selectedExam.questions.map((q, i) => (
-          <QuestionCard key={q.id} q={q} index={i} />
-        ))}
+        {/* Parts, each with its questions. Question numbers run on across parts. */}
+        {selectedExam.sections.map((section, si) => {
+          const items = selectedExam.questions.filter((q) => q.sectionId === section.id)
+          const before = selectedExam.sections
+            .slice(0, si)
+            .reduce((n, s) => n + selectedExam.questions.filter((q) => q.sectionId === s.id).length, 0)
+          return (
+            <div key={section.id}>
+              <SectionCard
+                section={section}
+                index={si}
+                count={selectedExam.sections.length}
+                items={items.length}
+                points={items.reduce((n, q) => n + (q.points || 0), 0)}
+              />
+              <div className="ms-md-4 ps-md-3 border-start border-2">
+                {items.length === 0 && (
+                  <div className="text-center small fst-italic text-body-secondary border border-dashed rounded p-4 mb-3 bg-body-tertiary">
+                    This part has no questions yet. Use the buttons in its header, or assign a question
+                    to it.
+                  </div>
+                )}
+                {items.map((q, k) => (
+                  <QuestionCard key={q.id} q={q} index={before + k} />
+                ))}
+              </div>
+            </div>
+          )
+        })}
 
         <CCard className="position-sticky shadow" style={{ bottom: '1rem', zIndex: 5 }}>
           <CCardBody className="d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
@@ -431,10 +560,14 @@ const BuilderBody = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => addQuestion(type)}
+                  title="Adds the question to the last part"
                 >
                   {label}
                 </CButton>
               ))}
+              <CButton color="primary" size="sm" onClick={addSection}>
+                <CIcon icon={cilLayers} size="sm" className="me-1" /> Add Part / Section
+              </CButton>
             </div>
           </CCardBody>
         </CCard>
