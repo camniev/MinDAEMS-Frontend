@@ -47,13 +47,13 @@ const PRINT_CSS = `
   .ps-sheet > thead > tr > td, .ps-sheet > tbody > tr > td { padding: 0; vertical-align: top; }
 
   .ps-head {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm 8mm;
+    display: flex; flex-direction: column; gap: 2mm 8mm;
     font-size: 10pt; padding-bottom: 2mm; margin-bottom: 5mm; border-bottom: 1.5px solid #000;
   }
-  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; }
+  .ps-title { font-size: 13pt; font-weight: bold; margin: 0 0 5mm 0; text-transform: uppercase; text-align: center; font-family: Arial, Helvetica, sans-serif; }
 
   /* The header where a part starts. It never ends a page on its own: it stays with the question below. */
-  .ps-section-row { break-after: avoid; page-break-after: avoid; }
+  .ps-section-row { break-after: avoid; page-break-after: avoid; font-family: Arial, Helvetica, sans-serif; }
   .ps-section { border-bottom: 1.5px solid #000; padding-bottom: 1.5mm; margin: 2mm 0 4mm 0; }
   .ps-section h2 { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; margin: 0; }
   .ps-section p { font-size: 9.5pt; font-style: italic; margin: 1mm 0 0 0; white-space: pre-wrap; }
@@ -193,7 +193,7 @@ const PrintSheet = ({ data, submission }) => {
       <tbody>
         <tr className="ps-row--keep">
           <td>
-            <h1 className="ps-title">{data.examTitle}</h1>
+            <h1 className="ps-title">{data.examTitle} Examination</h1>
           </td>
         </tr>
         {questions.map((q, i) => {

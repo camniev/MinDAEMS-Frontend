@@ -267,7 +267,7 @@ const QuestionCard = ({ index, question: q, answer, mark, onMark }) => {
         <p className="fw-semibold mb-3" style={{ whiteSpace: 'pre-wrap' }}>{q.text}</p>
 
         {isEssay(q) ? (
-          <div className="border rounded p-3 bg-body-tertiary">
+          <div className="border rounded p-3 bg-body-tertiary overflow-x-scroll">
             <div className="d-flex justify-content-between small text-body-secondary mb-2">
               <span className="text-uppercase fw-semibold">Examinee&apos;s written response</span>
               {answered && <span>{wordCount(answer.essayText)} words</span>}
