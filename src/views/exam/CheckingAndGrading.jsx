@@ -32,6 +32,8 @@ import { headerBefore, indexSections } from 'src/exam/sections'
 import { AuthContext } from 'src/context/AuthContext'
 import { useAuthedFetch } from 'src/context/useAuthedFetch'
 import AssignCheckersModal from './AssignCheckersModal' // keep this file next to CheckingAndGrading.jsx
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
 
 // ---------------------------------------------------------------------------
 // API. The exam list endpoint already exists. The three /Grading endpoints are
@@ -544,7 +546,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
       <style>{ESSAY_CSS}</style>
 
       <CCard className="mb-4">
-        <CCardBody className="d-flex flex-wrap align-items-end justify-content-between gap-3">
+        <CCardBody className="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div style={{ minWidth: '18rem', flex: '1 1 24rem', maxWidth: '36rem' }}>
             <label className="small fw-semibold text-uppercase text-body-secondary mb-1" htmlFor="grading-exam">
               Exam schedule to check
@@ -570,13 +572,13 @@ const CheckingAndGrading = ({ initialExamId }) => {
           <div className="d-flex align-items-center gap-3">
             {canAssign && (
               <CButton
-                color="secondary"
-                variant="outline"
+                className="btn btn-info-new"
                 size="sm"
                 disabled={!examId}
                 onClick={() => setAssignOpen(true)}
                 title="Choose which checkers can check this exam schedule"
               >
+                <FontAwesomeIcon icon={faPen}/>
                 Assign checkers
               </CButton>
             )}
