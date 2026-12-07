@@ -33,6 +33,8 @@ import { useExam } from 'src/exam/ExamContext'
 import { APPLICANT_COLOR } from 'src/exam/data'
 import { usePrintSubmissions } from 'src/print/PrintSubmissions'
 import ExamIncidentsReport from './ExamIncidentsReport' // keep this file next to Applicants.jsx
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faUserPlus, faPrint } from '@fortawesome/free-solid-svg-icons'
 
 const STATUSES = ['all', 'Invited', 'Registered', 'Completed']
 
@@ -87,7 +89,7 @@ const Applicants = () => {
     <>
       <CCard className="mb-4">
         <CCardBody>
-          <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+          <div className="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mb-3">
             <div className="flex-grow-1" style={{ maxWidth: 480 }}>
               <label
                 className="small fw-semibold text-body-secondary text-uppercase mb-1"
@@ -109,18 +111,17 @@ const Applicants = () => {
             </div>
             <div className="d-flex flex-wrap gap-2">
               <CButton
-                color="secondary"
-                variant="outline"
+                className="btn btn-info-rev-new"
                 size="sm"
                 disabled={printing || rows.length === 0}
                 title="Print the questionnaire with each listed applicant's answers (one applicant per page)"
                 onClick={() => print(selectedExam.id, rows.map((r) => r.examEnrollmentId))}
               >
-                {printing ? <CSpinner size="sm" className="me-1" /> : <CIcon icon={cilPrint} className="me-1" />}
+                {printing ? <CSpinner size="sm" className="me-1" /> : <FontAwesomeIcon icon={faPrint}className="me-1" />}
                 Print Answers ({rows.length})
               </CButton>
-              <CButton color="primary" size="sm" onClick={openAddApplicant}>
-                <CIcon icon={cilUserPlus} className="me-1" /> Add Applicants
+              <CButton className="btn btn-info-new" onClick={openAddApplicant}>
+                <FontAwesomeIcon icon={faUserPlus} className="me-1" /> Add Applicants
               </CButton>
             </div>
           </div>

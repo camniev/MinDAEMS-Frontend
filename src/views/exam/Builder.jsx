@@ -465,23 +465,24 @@ const BuilderBody = () => {
               <div className="small text-body-secondary text-uppercase">Question Count</div>
               <div className="fw-bold">{selectedExam.questions.length}</div>
             </div>
-            <CButton color="success" size="sm" onClick={() => openPreview(selectedExam.id)}>
-              <CIcon icon={cilMediaPlay} className="me-1" /> Applicant Preview
-            </CButton>
-            <CButton
-              color="primary"
-              size="sm"
-              onClick={handleSave}
-              disabled={isSaving || locked}
-              title={locked ? 'The questionnaire is locked once the exam has been opened' : undefined}
-            >
-              {isSaving ? (
-                <CSpinner size="sm" className="me-1" />
-              ) : (
-                <CIcon icon={cilSave} className="me-1" />
-              )}
-              Save Questionnaire
-            </CButton>
+            <div className="btn-group-new">
+              <CButton className="btn btn-approve-new me-1" onClick={() => openPreview(selectedExam.id)}>
+                <CIcon icon={cilMediaPlay} className="me-1" /> Applicant Preview
+              </CButton>
+              <CButton
+                className="btn btn-info-new"
+                onClick={handleSave}
+                disabled={isSaving || locked}
+                title={locked ? 'The questionnaire is locked once the exam has been opened' : undefined}
+              >
+                {isSaving ? (
+                  <CSpinner size="sm" className="me-1" />
+                ) : (
+                  <CIcon icon={cilSave} className="me-1" />
+                )}
+                Save Questionnaire
+              </CButton>
+            </div>
           </div>
         </CCardBody>
       </CCard>

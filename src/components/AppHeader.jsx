@@ -76,10 +76,10 @@ const AppHeader = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 style={{ width: 200 }} />
             </CInputGroup>
-            <CButton color="primary" size="sm" onClick={openCreate}>
+            {/* <CButton color="primary" size="sm" onClick={openCreate}>
               <CIcon icon={cilPlus} className="me-1" />{' '}
               <span className="d-none d-sm-inline">Create Exam</span>
-            </CButton>
+            </CButton> */}
           </>
         ) : ''}
         <CHeaderNav>

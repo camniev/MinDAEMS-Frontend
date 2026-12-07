@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useContext } from 'react'
 import SectionBanner from './SectionBanner'
 import { headerBefore, indexSections, orderedQuestions } from './sections'
 import PropTypes from 'prop-types'
@@ -29,6 +29,9 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilClock, cilPaperPlane } from '@coreui/icons'
 import { useExam } from './ExamContext'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faCircleXmark, faFileLines, faPen, faSave } from '@fortawesome/free-solid-svg-icons'
+import { AuthContext } from '../context/AuthContext'
 
 // Vite only inlines env vars that are (a) prefixed VITE_ and (b) read via
 // import.meta.env — `import.meta.ADD_NEW_EXAM_SCHEDULES_API_ENDPOINT` is
@@ -37,7 +40,6 @@ import { useExam } from './ExamContext'
 // (and restart `npm run dev` — Vite only reads .env at startup).
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
 const ADD_NEW_EXAM_SCHEDULES_API_ENDPOINT = `${API_BASE_URL}/Exam/AddNewExamSchedules`
-const USER_ID = '24fefc6e-ed0a-4e2e-95f3-9e448928e31d'
 
 /** Reads a useful message out of a failed fetch Response, including
  * ASP.NET Core's ValidationProblemDetails shape ({ title, errors: {Field: [...]} }). */
@@ -117,6 +119,9 @@ const validateExam = (f, original = null) => {
 // context's `editingExam` is set (Schedules' Edit button calls openEdit(id)).
 const CreateExamModal = () => {
   const { createOpen, closeCreate, addExam, toast, editingExam, closeEdit, updateExam } = useExam()
+  const { user } = useContext(AuthContext)
+  
+  const USER_ID = user?.id ?? null
 
   // Remember the mode and the exam while the modal fades out: closing clears editingExam at once,
   // and without this the title and buttons would flip to the "create" wording mid-animation.
@@ -236,7 +241,7 @@ const CreateExamModal = () => {
     >
       <CForm noValidate onSubmit={submit}>
         <CModalHeader closeButton={!isSubmitting}>
-          <CModalTitle>{isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
+          <CModalTitle><FontAwesomeIcon icon={isEdit ? faPen : faFileLines} /> {isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
         </CModalHeader>
         <CModalBody>
           {ongoing && (
@@ -341,12 +346,12 @@ const CreateExamModal = () => {
           </CRow>
         </CModalBody>
         <CModalFooter>
-          <CButton color="secondary" variant="outline" onClick={close} disabled={isSubmitting}>
-            Cancel
+          <CButton color="danger" variant="outline" onClick={close} disabled={isSubmitting}>
+            <FontAwesomeIcon icon={faCircleXmark} /> Cancel
           </CButton>
           <CButton color="primary" type="submit" disabled={isSubmitting}>
             {isSubmitting && <CSpinner size="sm" className="me-2" />}
-            {isEdit ? 'Save Changes' : 'Save Schedule Event'}
+            <FontAwesomeIcon icon={faSave} /> {isEdit ? 'Save Changes' : 'Save Schedule Event'}
           </CButton>
         </CModalFooter>
       </CForm>

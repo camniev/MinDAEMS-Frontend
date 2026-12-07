@@ -32,10 +32,18 @@ const PRINT_CSS = `
   body > *:not(.print-root) { display: none !important; }
   .print-root {
     display: block;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif !important;
     font-size: 11pt;
     line-height: 1.35;
     color: #000;
+  }
+
+  /* Force Arial throughout this print component, including CKEditor HTML,
+     nested elements, and content carrying its own inline font declarations.
+     The selector is scoped to .print-root and does not affect the rest of the app. */
+  .print-root,
+  .print-root * {
+    font-family: Arial, Helvetica, sans-serif !important;
   }
 
   /* One applicant = one table. break-before starts every applicant on a new page (Word's

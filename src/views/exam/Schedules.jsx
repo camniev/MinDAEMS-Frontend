@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CBadge, CButton, CButtonGroup, CCard, CCardBody, CCol, CRow } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
@@ -19,6 +19,7 @@ import {
 } from '@coreui/icons'
 import { useExam } from 'src/exam/ExamContext'
 import { STATUS_COLOR } from 'src/exam/data'
+import { AuthContext } from '../../context/AuthContext'
 
 const USER_ID = '24fefc6e-ed0a-4e2e-95f3-9e448928e31d'
 
@@ -31,6 +32,8 @@ const FILTERS = [
 ]
 
 const Schedules = () => {
+  const { user } = useContext(AuthContext)
+  const USER_ID = user?.id ?? null
   const navigate = useNavigate()
   const {
     exams,
@@ -68,13 +71,12 @@ const Schedules = () => {
   return (
     <>
       <CCard className="mb-4">
-        <CCardBody className="d-flex flex-column flex-sm-row justify-content-between gap-3">
-          <CButtonGroup>
+        <CCardBody className="d-flex flex-column flex-sm-row justify-content-between gap-3 align-items-center">
+          <div className="btn-grou-new">
             {FILTERS.map(([key, label]) => (
               <CButton
                 key={key}
-                size="sm"
-                color="primary"
+                className="btn btn-info-rev-new active me-1"
                 variant={filter === key ? undefined : 'outline'}
                 onClick={() => handleFilterChange(key)}
               >
@@ -82,8 +84,8 @@ const Schedules = () => {
                 {label}
               </CButton>
             ))}
-          </CButtonGroup>
-          <CButton color="primary" size="sm" onClick={openCreate}>
+          </div>
+          <CButton className="btn btn-info-new" size="sm" onClick={openCreate}>
             <CIcon icon={cilPlus} className="me-1" /> Schedule New Exam Event
           </CButton>
         </CCardBody>

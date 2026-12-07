@@ -570,6 +570,9 @@ const CheckingAndGrading = ({ initialExamId }) => {
             </CFormSelect>
           </div>
           <div className="d-flex align-items-center gap-3">
+            <div className="small text-body-secondary">
+              Passing score: <strong>{passingScore}%</strong>
+            </div>
             {canAssign && (
               <CButton
                 className="btn btn-info-new"
@@ -582,9 +585,6 @@ const CheckingAndGrading = ({ initialExamId }) => {
                 Assign checkers
               </CButton>
             )}
-            <div className="small text-body-secondary">
-              Passing score: <strong>{passingScore}%</strong>
-            </div>
           </div>
         </CCardBody>
       </CCard>
