@@ -17,6 +17,8 @@ import {
   cilXCircle,
   cilArrowTop,
 } from '@coreui/icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faBoxArchive } from '@fortawesome/free-solid-svg-icons'
 import { useExam } from 'src/exam/ExamContext'
 import { STATUS_COLOR } from 'src/exam/data'
 import { AuthContext } from '../../context/AuthContext'
@@ -216,7 +218,7 @@ const Schedules = () => {
                           title="Archive Schedule"
                           onClick={() => archiveExam(e.id, USER_ID)}
                         >
-                          <CIcon icon={cilTrash} />
+                          <FontAwesomeIcon icon={faBoxArchive} />
                         </CButton>
                       )}
                     </div>

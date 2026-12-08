@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { useToast } from 'src/context/ToastContext'
 import { AuthContext } from 'src/context/AuthContext'
 import { ROLES } from 'src/constants/roles'
-import { moveQuestion, orderedQuestions, toRoman, withDefaultSection } from './sections'
+import { moveQuestion, orderedQuestions, shiftQuestion, toRoman, withDefaultSection } from './sections'
 
 const ExamContext = createContext(null)
 export const useExam = () => useContext(ExamContext)
@@ -402,6 +402,9 @@ export const ExamProvider = ({ children }) => {
       }))
       toast(moved > 0 ? `Part removed. Its ${moved} question(s) moved to "${target.title}".` : 'Part removed.', 'success')
     },
+    // Reorder: one place up (-1) or down (+1) inside the question's own part.
+    moveQuestionOrder: (qid, direction) =>
+      patchSelected((e) => ({ ...e, questions: shiftQuestion(e.questions, qid, direction) })),
     moveQuestionToSection: (qid, sid) => {
       patchSelected((e) => ({ ...e, questions: moveQuestion(e.questions, qid, sid) }))
       toast('Question moved to the selected part.', 'success')

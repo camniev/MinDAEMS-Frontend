@@ -287,8 +287,29 @@ const SectionCard = ({ section, index, count, items, points }) => {
   )
 }
 
-const QuestionCard = ({ q, index }) => {
-  const { selectedExam, updateQuestion, duplicateQuestion, deleteQuestion, moveQuestionToSection } = useExam()
+// isFirst / isLast: whether this is the first or last question of its part (the move buttons stop there).
+const QuestionCard = ({ q, index, isFirst, isLast }) => {
+  const {
+    selectedExam,
+    updateQuestion,
+    duplicateQuestion,
+    deleteQuestion,
+    moveQuestionToSection,
+    moveQuestionOrder,
+  } = useExam()
+
+  // The card jumps to its new place; put the keyboard focus back on the button that was used (or on
+  // the other one if this one has just become disabled) and keep the card in view.
+  const move = (direction) => {
+    moveQuestionOrder(q.id, direction)
+    requestAnimationFrame(() => {
+      const preferred = document.getElementById(`${direction < 0 ? 'up' : 'down'}-${q.id}`)
+      const other = document.getElementById(`${direction < 0 ? 'down' : 'up'}-${q.id}`)
+      const target = preferred && !preferred.disabled ? preferred : other
+      target?.focus()
+      target?.scrollIntoView({ block: 'nearest' })
+    })
+  }
   const attachments = selectedExam.attachments ?? []
   const linkMissing = q.attachmentId && !attachments.some((a) => a.id === q.attachmentId)
   return (
@@ -301,6 +322,34 @@ const QuestionCard = ({ q, index }) => {
             </CBadge>
             <span className="small fw-semibold text-body-secondary text-uppercase">
               {QUESTION_TYPES[q.type]}
+            </span>
+            <span className="d-inline-flex">
+              <CButton
+                id={`up-${q.id}`}
+                color="secondary"
+                variant="ghost"
+                size="sm"
+                className="px-1"
+                disabled={isFirst}
+                title="Move question up"
+                aria-label="Move question up"
+                onClick={() => move(-1)}
+              >
+                <CIcon icon={cilArrowTop} size="sm" />
+              </CButton>
+              <CButton
+                id={`down-${q.id}`}
+                color="secondary"
+                variant="ghost"
+                size="sm"
+                className="px-1"
+                disabled={isLast}
+                title="Move question down"
+                aria-label="Move question down"
+                onClick={() => move(1)}
+              >
+                <CIcon icon={cilArrowBottom} size="sm" />
+              </CButton>
             </span>
           </div>
           <div className="d-flex align-items-center gap-3">
@@ -541,7 +590,13 @@ const BuilderBody = () => {
                   </div>
                 )}
                 {items.map((q, k) => (
-                  <QuestionCard key={q.id} q={q} index={before + k} />
+                  <QuestionCard
+                    key={q.id}
+                    q={q}
+                    index={before + k}
+                    isFirst={k === 0}
+                    isLast={k === items.length - 1}
+                  />
                 ))}
               </div>
             </div>

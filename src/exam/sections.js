@@ -59,3 +59,18 @@ export const moveQuestion = (questions, questionId, sectionId) => {
   if (at === -1) return [...rest, moved]
   return [...rest.slice(0, at + 1), moved, ...rest.slice(at + 1)]
 }
+
+// Move a question one place up (-1) or down (+1) WITHIN its own part. The two questions swap places in the
+// list, so every other part is left exactly where it was. At the top or bottom of a part nothing happens
+// (use "Assign to Part" to move a question into a different part).
+export const shiftQuestion = (questions, questionId, direction) => {
+  const from = questions.findIndex((q) => q.id === questionId)
+  if (from < 0) return questions
+  const sectionId = questions[from].sectionId
+  let to = from + direction
+  while (to >= 0 && to < questions.length && questions[to].sectionId !== sectionId) to += direction
+  if (to < 0 || to >= questions.length) return questions
+  const next = [...questions]
+  ;[next[from], next[to]] = [next[to], next[from]]
+  return next
+}
