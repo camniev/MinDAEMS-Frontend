@@ -36,8 +36,8 @@ const AssignCheckersModal = ({ visible, examId, examTitle, onClose, onSaved }) =
     ;(async () => {
       try {
         const [all, assigned] = await Promise.all([
-          authedFetch(`${API_BASE_URL}/ExamChecker/Checkers`),
-          authedFetch(`${API_BASE_URL}/ExamChecker/Exam/${examId}/Checkers`),
+          authedFetch(`${API_BASE_URL}/Checkers`),
+          authedFetch(`${API_BASE_URL}/Exam/${examId}/Checkers`),
         ])
         if (!all.ok) throw new Error(await extractErrorMessage(all, 'Failed to load the checkers.'))
         if (!assigned.ok) throw new Error(await extractErrorMessage(assigned, 'Failed to load the assignments.'))
@@ -72,7 +72,7 @@ const AssignCheckersModal = ({ visible, examId, examTitle, onClose, onSaved }) =
     setSaving(true)
     setError(null)
     try {
-      const response = await authedFetch(`${API_BASE_URL}/ExamChecker/Exam/${examId}/Checkers`, {
+      const response = await authedFetch(`${API_BASE_URL}/Exam/${examId}/Checkers`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userIds: [...selected] }),

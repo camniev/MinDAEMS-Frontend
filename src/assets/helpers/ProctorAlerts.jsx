@@ -4,7 +4,7 @@ import CIcon from '@coreui/icons-react'
 import { cilBell } from '@coreui/icons'
 import { AuthContext } from 'src/context/AuthContext'
 import { useToast } from 'src/context/ToastContext'
-import { HR_ROLES } from 'src/constants/roles'
+import { HR_CHECKER_ROLES } from 'src/constants/roles'
 import { API_BASE_URL } from 'src/assets/api/Api'
 import { useNotificationHub } from 'src/assets/hub/useNotificationHub'
 
@@ -14,6 +14,10 @@ import { useNotificationHub } from 'src/assets/hub/useNotificationHub'
 // It renders nothing for applicants and does not connect for them.
 
 const MAX_ALERTS = 100
+
+// A Checker gets assignment notices ("you were assigned to check …") instead of proctoring alerts.
+// Must equal the role name in AppRoles on the server.
+const CHECKER_ROLE = 'Checker'
 
 const MESSAGES = {
   FullscreenExited: 'left full screen',
@@ -25,9 +29,23 @@ const MESSAGES = {
 const formatAway = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`)
 
 const describe = (a) =>
-  `${a.applicantName} (${a.applicantCode}) ${MESSAGES[a.type] ?? a.type}${
-    a.awaySeconds != null ? ` after ${formatAway(a.awaySeconds)}` : ''
-  }`
+  a.kind === 'ExamAssignment'
+    ? `You were assigned to check "${a.examTitle}"`
+    : `${a.applicantName} (${a.applicantCode}) ${MESSAGES[a.type] ?? a.type}${
+        a.awaySeconds != null ? ` after ${formatAway(a.awaySeconds)}` : ''
+      }`
+
+// The second line under a notice: the exam for an incident, the exam's details for an assignment.
+const detail = (a) =>
+  a.kind === 'ExamAssignment'
+    ? `${a.examCode} · ${a.schedule} · ${a.applicantCount} ${a.applicantCount === 1 ? 'applicant' : 'applicants'}`
+    : a.examTitle
+
+// Gives every notice the fields the list needs (a key, a time, a colour).
+const normalize = (a) =>
+  a.kind === 'ExamAssignment'
+    ? { ...a, incidentId: `assign-${a.examId}-${a.assignedAt}`, occurredAt: a.assignedAt, severity: 'assignment' }
+    : a
 
 const STATUS_LABEL = {
   connected: ['Live', 'success'],
@@ -39,7 +57,8 @@ const STATUS_LABEL = {
 const ProctorAlerts = () => {
   const { user, getAccessToken } = useContext(AuthContext)
   const notify = useToast()
-  const enabled = Boolean(user) && HR_ROLES.includes(user.role)
+  const isChecker = user?.role === CHECKER_ROLE
+  const enabled = Boolean(user) && (HR_CHECKER_ROLES.includes(user.role) || isChecker)
 
   const [alerts, setAlerts] = useState([]) // newest first; each has .unread
   const loadedOnce = useRef(false)
@@ -58,10 +77,15 @@ const ProctorAlerts = () => {
 
   const handleNotification = useCallback(
     (payload) => {
-      if (payload?.kind !== 'ExamIncident') return // the hub can carry other kinds later
-      addAlerts([payload], true)
-      // Pop a toast only when someone LEFT; "came back" just updates the list.
-      if (payload.severity === 'warning') notify(`${describe(payload)} — ${payload.examTitle}`, 'error')
+      if (payload?.kind !== 'ExamIncident' && payload?.kind !== 'ExamAssignment') return // the hub can carry other kinds later
+      const alert = normalize(payload)
+      addAlerts([alert], true)
+      if (alert.kind === 'ExamAssignment') {
+        notify(`${describe(alert)} (${alert.applicantCount} ${alert.applicantCount === 1 ? 'applicant' : 'applicants'}).`, 'success')
+      } else if (alert.severity === 'warning') {
+        // Pop a toast only when someone LEFT; "came back" just updates the list.
+        notify(`${describe(alert)} — ${alert.examTitle}`, 'error')
+      }
     },
     [addAlerts, notify],
   )
@@ -73,15 +97,17 @@ const ProctorAlerts = () => {
     loadedOnce.current = true
     try {
       const token = await getAccessToken()
-      const response = await fetch(`${API_BASE_URL}/Monitoring/Incidents?hours=12&limit=100`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
+      // A checker's history is their assignments; staff see the proctoring incidents.
+      const url = isChecker
+        ? `${API_BASE_URL}/Grading/MyAssignments?days=14`
+        : `${API_BASE_URL}/Monitoring/Incidents?hours=12&limit=100`
+      const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } })
       if (!response.ok) return
-      addAlerts(await response.json(), !firstLoad)
+      addAlerts((await response.json()).map(normalize), !firstLoad)
     } catch (error) {
       console.warn('Could not load recent exam alerts:', error)
     }
-  }, [addAlerts, getAccessToken])
+  }, [addAlerts, getAccessToken, isChecker])
 
   const status = useNotificationHub({
     enabled,
@@ -113,7 +139,7 @@ const ProctorAlerts = () => {
       <CDropdownMenu className="p-0" style={{ width: 380, maxWidth: '92vw' }}>
         <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
           <div>
-            <span className="fw-semibold">Exam alerts</span>
+            <span className="fw-semibold">{isChecker ? 'Notifications' : 'Exam alerts'}</span>
             <CBadge color={statusColor} className="ms-2">
               {statusText}
             </CBadge>
@@ -125,7 +151,9 @@ const ProctorAlerts = () => {
 
         <div style={{ maxHeight: 380, overflowY: 'auto' }}>
           {alerts.length === 0 && (
-            <div className="text-center small text-body-secondary py-4">No alerts.</div>
+            <div className="text-center small text-body-secondary py-4">
+              {isChecker ? 'No notifications.' : 'No alerts.'}
+            </div>
           )}
           {alerts.map((a) => (
             <div
@@ -133,13 +161,17 @@ const ProctorAlerts = () => {
               className={`px-3 py-2 border-bottom ${a.unread ? 'bg-body-tertiary' : ''}`}
             >
               <div className="d-flex align-items-start gap-2">
-                <CBadge color={a.severity === 'warning' ? 'warning' : 'success'} shape="rounded-circle" className="mt-1 p-1">
+                <CBadge
+                  color={a.severity === 'warning' ? 'warning' : a.severity === 'assignment' ? 'primary' : 'success'}
+                  shape="rounded-circle"
+                  className="mt-1 p-1"
+                >
                   <span className="visually-hidden">{a.severity}</span>
                 </CBadge>
                 <div className="flex-grow-1">
                   <div className="small fw-semibold">{describe(a)}</div>
                   <div className="small text-body-secondary d-flex justify-content-between gap-2">
-                    <span className="text-truncate">{a.examTitle}</span>
+                    <span className="text-truncate">{detail(a)}</span>
                     <span className="text-nowrap">
                       {new Date(a.occurredAt).toLocaleTimeString([], {
                         hour: '2-digit',

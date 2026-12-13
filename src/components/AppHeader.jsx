@@ -23,6 +23,7 @@ import { AuthContext} from '../context/AuthContext'
 import { AppHeaderDropdown } from './index'
 import { useExam } from '../exam/ExamContext'
 import { routes } from '../routes'
+import { ADMIN_HR_ROLES, HR_CHECKER_ROLES } from '../constants/roles'
 import ProctorAlerts from '../assets/helpers/ProctorAlerts'
 
 const THEMES = [
@@ -41,8 +42,8 @@ const AppHeader = () => {
   const { user } = useContext(AuthContext)
   const page = routes.find((route) => matchPath({ path: route.path, end: true }, pathname)) || routes[1]
 
-  const isAdmin = user?.role === 'Administrator'
-  const isProctor = user?.role === 'Proctor'
+  // const isAdmin = user?.role === 'Administrator'
+  // const isProctor = user?.role === 'Proctor'
 
   useEffect(() => {
     const onScroll = () =>
@@ -64,7 +65,7 @@ const AppHeader = () => {
           <h5 className="mb-0 lh-sm">{page.name}</h5>
           <div className="small text-body-secondary d-none d-sm-block">{page.subtitle}</div>
         </div>
-        {isAdmin || isProctor ? (
+        {ADMIN_HR_ROLES ? (
           <>
             <CInputGroup size="sm" className="d-none d-md-flex w-auto me-3">
               <CInputGroupText>
@@ -83,7 +84,7 @@ const AppHeader = () => {
           </>
         ) : ''}
         <CHeaderNav>
-          {isAdmin || isProctor ? (
+          {HR_CHECKER_ROLES ? (
             <>
               <li className="nav-item py-1">
                 <div className="vr h-100 mx-2 text-body text-opacity-75"></div>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { HR_ROLES, ROLES } from './constants/roles'
+import { ADMIN_HR_ROLES, HR_CHECKER_ROLES, ROLES } from './constants/roles'
 
 const Dashboard = React.lazy(() => import('./views/exam/Dashboard'))
 const Schedules = React.lazy(() => import('./views/exam/Schedules'))
@@ -22,53 +22,53 @@ export const routes = [
     name: 'Dashboard Overview',
     subtitle: 'Monitor exams, build assessments, and assign students.',
     element: Dashboard,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/schedules',
     name: 'Exam Event Schedules',
     subtitle: 'Create and manage examination calendar events.',
     element: Schedules,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/builder',
     name: 'Questionnaire Builder',
     subtitle: 'Google Forms style dynamic question editor.',
     element: Builder,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/applicants',
     name: 'Applicants Directory',
     subtitle: 'Manage enrolled candidates and send assessment invitations.',
     element: Applicants,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/checking-and-grading',
     name: 'Checking and Grading',
     subtitle: 'Review and grade submitted assessments.',
     element: CheckingAndGrading,
-    roles: HR_ROLES,
+    roles: HR_CHECKER_ROLES,
   },
   {
     path: '/user-management/user-accounts-list',
     name: 'Add User',
     element: UserAccountsList,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/user-management/view-user',
     name: 'Add User',
     element: ViewUser,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/user-management/edit-user/:userId',
     name: 'Edit User',
     element: ViewUser,
-    roles: HR_ROLES,
+    roles: ADMIN_HR_ROLES,
   },
   {
     path: '/applicant/schedules',

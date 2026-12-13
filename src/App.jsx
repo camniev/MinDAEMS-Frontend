@@ -23,7 +23,7 @@ import './scss/style.scss'
 
 import { AuthProvider, AuthContext } from './context/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
-import { HR_ROLES, ROLES, homePathForRole } from './constants/roles'
+import { HR_CHECKER_ROLES, ROLES, homePathForRole } from './constants/roles'
 import { ToastProvider } from './context/ToastContext'
 
 // Containers
@@ -142,7 +142,7 @@ const App = () => {
               path="*"
               name="Home"
               element={
-                <ProtectedRoute allowedRoles={[...HR_ROLES, ROLES.APPLICANT]}>
+                <ProtectedRoute allowedRoles={[...HR_CHECKER_ROLES, ROLES.APPLICANT]}>
                   <DefaultLayout />
                 </ProtectedRoute>
               }

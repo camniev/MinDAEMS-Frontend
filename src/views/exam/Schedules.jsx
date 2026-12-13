@@ -23,8 +23,6 @@ import { useExam } from 'src/exam/ExamContext'
 import { STATUS_COLOR } from 'src/exam/data'
 import { AuthContext } from '../../context/AuthContext'
 
-const USER_ID = '24fefc6e-ed0a-4e2e-95f3-9e448928e31d'
-
 const FILTERS = [
   ['all', 'All Schedules'],
   ['Upcoming', 'Upcoming'],
