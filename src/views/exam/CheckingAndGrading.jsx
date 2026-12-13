@@ -341,6 +341,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
   const { authedFetch } = useAuthedFetch()
   const { user } = useContext(AuthContext)
   const canAssign = ASSIGNER_ROLES.includes(user?.role)
+  const isChecker = user?.role == 'Checker'
   const [assignOpen, setAssignOpen] = useState(false)
 
   const [roster, setRoster] = useState(null)
@@ -695,8 +696,8 @@ const CheckingAndGrading = ({ initialExamId }) => {
                   onKeyDown={(ev) => ev.key === 'Enter' && selectEnrollment(e.examEnrollmentId)}
                   className="text-start list-group-item-action"
                 >
-                  <div className="fw-semibold text-truncate">{e.applicantName}</div>
-                  <div className="small opacity-75 text-truncate">{e.email}</div>
+                  <div className="fw-semibold text-truncate">{isChecker ? e.applicantCode :e.applicantName}</div>
+                  <div className="small opacity-75 text-truncate">{!isChecker ? e.email : ''}</div>
                   <div className="mt-1 d-flex flex-wrap align-items-center gap-2">
                     <GradingBadge enrollment={e} passingScore={roster.passingScore} />
                     {e.enrollmentStatus === 'Disqualified' && <CBadge color="danger">Disqualified</CBadge>}
@@ -733,7 +734,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
           {selectedId && detailState === 'ready' && detail && !detail.submittedAt && (
             <CCard>
               <CCardBody className="text-center py-5">
-                <h5 className="mb-1">{detail.applicantName}</h5>
+                <h5 className="mb-1">{isChecker ? detail.applicantCode : detail.applicantName}</h5>
                 <p className="small text-body-secondary mb-0">
                   Status: <strong>{detail.enrollmentStatus}</strong> — this applicant has not
                   submitted their exam yet.
@@ -749,14 +750,16 @@ const CheckingAndGrading = ({ initialExamId }) => {
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
                     <div>
                       <div className="d-flex flex-wrap align-items-center gap-2">
-                        <h4 className="mb-0">{detail.applicantName}</h4>
-                        <CBadge color="secondary">{detail.applicantCode}</CBadge>
+                        <h4 className="mb-0">{isChecker ? detail.applicantCode : detail.applicantName}</h4>
+                        {!isChecker && (
+                          <CBadge color="secondary">{detail.applicantCode}</CBadge>
+                        )}
                         {detail.enrollmentStatus === 'Disqualified' && (
                           <CBadge color="danger">Disqualified</CBadge>
                         )}
                       </div>
                       <div className="small text-body-secondary mt-1">
-                        {detail.email} • Submitted: {formatDate(detail.submittedAt)}
+                        {!isChecker? detail.email + ' • ' : ''} Submitted: {formatDate(detail.submittedAt)}
                       </div>
                     </div>
                     <div className="d-flex gap-2">
