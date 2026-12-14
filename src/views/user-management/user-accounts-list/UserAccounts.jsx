@@ -209,13 +209,13 @@ const UserAccounts = () => {
     <CRow className="user-accounts-list-component">
       <CCol xs={12}>
         <CRow className="mb-2 p-3">
-          <CCol sm={5}>
+          <CCol sm={6}>
             <h4 className="card-title mb-0">User Accounts</h4>
             <div className="small text-body-secondary">
-              Create and manage user accounts for the MinDA Disbursements Module
+              Create and manage user accounts for the MinDA Examination Management System
             </div>
           </CCol>
-          <CCol sm={7}>
+          <CCol sm={6}>
             <CButton className="float-end btn-info-new" onClick={handleAddUser}>
               {/* <CIcon icon={cilPlus} className="me-2" /> */}
               <FontAwesomeIcon icon={faPlus} />

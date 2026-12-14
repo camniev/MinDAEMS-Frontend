@@ -20,7 +20,7 @@ export const withDefaultSection = (exam) => {
   const questions = exam.questions ?? []
   const sections = exam.sections?.length
     ? exam.sections
-    : [{ id: `sec-${exam.examId ?? exam.id ?? 'default'}-1`, title: DEFAULT_SECTION_TITLE, description: '' }]
+    : [{ id: `sec-${exam.examId ?? exam.id ?? 'default'}-1`, title: DEFAULT_SECTION_TITLE, description: 'Choose only one (1) answer per question.' }]
   const known = new Set(sections.map((s) => s.id))
   const fallback = sections[0].id
   return {

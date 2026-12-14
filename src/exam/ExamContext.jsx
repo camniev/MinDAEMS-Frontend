@@ -367,7 +367,7 @@ export const ExamProvider = ({ children }) => {
         const section = {
           id: uid('s'),
           title: `Part ${toRoman(e.sections.length + 1)}: New Section`,
-          description: '',
+          description: 'Enter a description for this part of the exam.',
         }
         return { ...e, sections: [...e.sections, section] }
       })
