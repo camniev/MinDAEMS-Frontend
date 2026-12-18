@@ -700,6 +700,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
                   className="text-start list-group-item-action"
                 >
                   <div className="fw-semibold text-truncate">{isChecker ? e.applicantCode :e.applicantName}</div>
+                  {!isChecker && <div className="small opacity-75 text-truncate">{e.applicantCode}</div>}
                   <div className="small opacity-75 text-truncate">{!isChecker ? e.email : ''}</div>
                   <div className="mt-1 d-flex flex-wrap align-items-center gap-2">
                     <GradingBadge enrollment={e} passingScore={roster.passingScore} />
