@@ -12,6 +12,9 @@ import {
   Strikethrough,
   Table,
   TableToolbar,
+  TableProperties,
+  TableCellProperties,
+  TableColumnResize,
   Underline,
 } from 'ckeditor5'
 import 'ckeditor5/ckeditor5.css'
@@ -42,6 +45,9 @@ const EDITOR_PLUGINS = [
   List,
   Table,
   TableToolbar,
+  TableProperties,
+  TableCellProperties,
+  TableColumnResize,
   PasteFromOffice, // cleans up text pasted from Word
 ]
 
@@ -89,7 +95,15 @@ const EssayEditor = ({ value, onChange, ariaLabel, blockPaste, height, autoFocus
         shouldNotGroupWhenFull: true,
       },
       // appears when the cursor is inside a table
-      table: { contentToolbar: ['tableColumn', 'tableRow', 'mergeTableCells'] },
+      table: {
+      contentToolbar: [
+        'tableColumn',
+        'tableRow',
+        'mergeTableCells',
+        'tableProperties',
+        'tableCellProperties',
+      ],
+    },
       label: ariaLabel ?? 'Essay answer',
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps

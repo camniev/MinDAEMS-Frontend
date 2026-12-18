@@ -53,3 +53,53 @@
 .essay-html th > p {
   margin: 0;
 }
+
+/* CKEditor table styling */
+.essay-editor-ck .ck-content figure.table {
+    width: 100%;
+    margin: 0.5rem 0;
+}
+
+.essay-editor-ck .ck-content figure.table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.essay-editor-ck .ck-content figure.table td,
+.essay-editor-ck .ck-content figure.table th {
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+/* .ck-content table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.ck-content table td,
+.ck-content table th {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+} */
+
+
+ /* Debug CKEditor floating contextual toolbar */
+/* .ck.ck-balloon-panel {
+    z-index: 99999 !important;
+}
+
+.ck.ck-balloon-panel.ck-toolbar-container {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: block !important;
+}
+
+.ck.ck-balloon-panel .ck-toolbar {
+    visibility: visible !important;
+    opacity: 1 !important;
+} */
+
+.ck.ck-balloon-panel {
+    z-index: 99999;
+}
