@@ -28,6 +28,7 @@ import {
 import { API_BASE_URL, extractErrorMessage } from 'src/assets/api/Api'
 import { usePrintSubmissions } from 'src/print/PrintSubmissions'
 import SectionBanner from 'src/exam/SectionBanner'
+import RichText from 'src/exam/RichText'
 import { headerBefore, indexSections } from 'src/exam/sections'
 import { AuthContext } from 'src/context/AuthContext'
 import { useAuthedFetch } from 'src/context/useAuthedFetch'
@@ -266,10 +267,12 @@ const QuestionCard = ({ index, question: q, answer, mark, onMark }) => {
       </CCardHeader>
 
       <CCardBody>
-        <p className="fw-semibold mb-3" style={{ whiteSpace: 'pre-wrap' }}>{q.text}</p>
+        <div className="mb-3">
+          <RichText text={q.text} plainClassName="fw-semibold" />
+        </div>
 
         {isEssay(q) ? (
-          <div className="border rounded p-3 bg-body-tertiary overflow-x-scroll">
+          <div className="border rounded p-3 bg-body-tertiary">
             <div className="d-flex justify-content-between small text-body-secondary mb-2">
               <span className="text-uppercase fw-semibold">Examinee&apos;s written response</span>
               {answered && <span>{wordCount(answer.essayText)} words</span>}
@@ -619,7 +622,7 @@ const CheckingAndGrading = ({ initialExamId }) => {
           <CCard>
             <CCardHeader className="d-flex align-items-center justify-content-between">
               <div>
-                <div className="fw-semibold">Examinee Submissions</div>
+                <div className="fw-semibold">Applicant Submissions</div>
                 <div className="small text-body-secondary">Select an applicant to mark</div>
               </div>
               <CBadge color="primary" shape="rounded-pill">{visibleEnrollments.length}</CBadge>
@@ -748,19 +751,17 @@ const CheckingAndGrading = ({ initialExamId }) => {
               <CCard className="mb-3">
                 <CCardBody>
                   <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div>
-                      <div className="d-flex flex-wrap align-items-center gap-2">
-                        <h4 className="mb-0">{isChecker ? detail.applicantCode : detail.applicantName}</h4>
-                        {!isChecker && (
-                          <CBadge color="secondary">{detail.applicantCode}</CBadge>
-                        )}
-                        {detail.enrollmentStatus === 'Disqualified' && (
-                          <CBadge color="danger">Disqualified</CBadge>
-                        )}
-                      </div>
-                      <div className="small text-body-secondary mt-1">
-                        {!isChecker? detail.email + ' • ' : ''} Submitted: {formatDate(detail.submittedAt)}
-                      </div>
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                      <h4 className="mb-0">{isChecker ? detail.applicantCode : detail.applicantName}</h4>
+                      {!isChecker && (
+                        <CBadge color="secondary">{detail.applicantCode}</CBadge>
+                      )}
+                      {detail.enrollmentStatus === 'Disqualified' && (
+                        <CBadge color="danger">Disqualified</CBadge>
+                      )}
+                    </div>
+                    <div className="small text-body-secondary mt-1">
+                      {!isChecker? detail.email + ' • ' : ''} Submitted: {formatDate(detail.submittedAt)}
                     </div>
                     <div className="d-flex gap-2">
                       <div className="border rounded px-3 py-2 text-end">

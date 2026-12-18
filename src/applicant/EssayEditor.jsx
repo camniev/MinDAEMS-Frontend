@@ -58,7 +58,7 @@ const htmlToText = (s) =>
  * onChange – called with the HTML, or '' when there is no real text. An empty answer must stay ''
  *            so a question with only blank paragraphs or an empty table doesn't count as answered.
  */
-const EssayEditor = ({ value, onChange, ariaLabel, blockPaste }) => {
+const EssayEditor = ({ value, onChange, ariaLabel, blockPaste, height, autoFocus }) => {
   const onChangeRef = useRef(onChange)
   useEffect(() => {
     onChangeRef.current = onChange
@@ -97,12 +97,13 @@ const EssayEditor = ({ value, onChange, ariaLabel, blockPaste }) => {
   )
 
   return (
-    <div className="essay-editor-ck">
+    <div className="essay-editor-ck" style={height ? { '--essay-editor-height': `${height}px` } : undefined}>
       <CKEditor
         editor={ClassicEditor}
         config={config}
         data={initialData.current}
         onReady={(editor) => {
+          if (autoFocus) editor.editing.view.focus()
           // Optional anti-cheating: no pasting or dropping text from outside the editor.
           // Turn on with <EssayEditor blockPaste …/>
           if (blockPaste) {
@@ -125,6 +126,8 @@ EssayEditor.propTypes = {
   onChange: PropTypes.func.isRequired,
   ariaLabel: PropTypes.string,
   blockPaste: PropTypes.bool,
+  height: PropTypes.number, // starting height of the writing area in px (default 240)
+  autoFocus: PropTypes.bool,
 }
 
 export default EssayEditor

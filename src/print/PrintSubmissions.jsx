@@ -139,12 +139,22 @@ const PrintQuestion = ({ index, question: q, answer }) => {
     <div className={`ps-q${essay ? ' ps-q--essay' : ''}`}>
       <div className="ps-qtext">
         <span className="ps-qnum">{index + 1}.</span>
-        <span>
-          <span style={{ whiteSpace: 'pre-wrap' }}>{q.text}</span>{' '}
-          <span className="ps-pts">
-            ({q.points} {q.points === 1 ? 'pt' : 'pts'})
+        {looksLikeHtml(q.text) ? (
+          // a formatted (possibly long, scenario-style) question: its own block, points on the line below
+          <div>
+            <div className="ps-rich" dangerouslySetInnerHTML={{ __html: q.text }} />
+            <div className="ps-pts">
+              ({q.points} {q.points === 1 ? 'pt' : 'pts'})
+            </div>
+          </div>
+        ) : (
+          <span>
+            <span style={{ whiteSpace: 'pre-wrap' }}>{q.text}</span>{' '}
+            <span className="ps-pts">
+              ({q.points} {q.points === 1 ? 'pt' : 'pts'})
+            </span>
           </span>
-        </span>
+        )}
       </div>
 
       {essay ? (

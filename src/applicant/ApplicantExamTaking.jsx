@@ -34,6 +34,7 @@ import EssayEditor from './EssayEditor'
 import { useExamIntegrityReporter } from './useExamIntegrityReporter'
 import PortalShell, { PortalCenter, PortalIcon } from './ExamPortalShell'
 import SectionBanner from 'src/exam/SectionBanner' // the header shown where each part starts
+import RichText from '../../src/exam/RichText' // formatted question text (paragraphs, lists, tables)
 import { headerBefore, indexSections } from 'src/exam/sections'
 
 // Answers are saved this long after the applicant stops changing something.
@@ -164,14 +165,16 @@ const QuestionCard = ({
           </CButton>
         </div>
 
-        <h6 className="fw-bold lh-base mb-3">
-          {question.text}
+        <div className="d-flex gap-1 mb-3">
           {question.required && (
-            <span className="text-danger ms-1" title="Required question">
+            <span className="text-danger fw-bold flex-shrink-0 lh-base" title="Required question">
               *
             </span>
           )}
-        </h6>
+          <div className="flex-grow-1">
+            <RichText text={question.text} plainClassName="fw-bold lh-base" />
+          </div>
+        </div>
 
         {question.attachment && (
           <div className="d-flex align-items-center gap-2 border rounded-3 p-2 mb-3 bg-body-tertiary">

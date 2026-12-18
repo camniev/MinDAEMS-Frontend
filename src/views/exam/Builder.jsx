@@ -17,6 +17,7 @@ import {
   cilArrowBottom,
   cilArrowTop,
   cilLayers,
+  cilPencil,
   cilCloudUpload,
   cilCopy,
   cilDescription,
@@ -28,6 +29,8 @@ import {
   cilX,
 } from '@coreui/icons'
 import { getAttachmentUrl, useExam } from 'src/exam/ExamContext'
+import RichText, { hasText, toEditorHtml } from 'src/exam/RichText'
+import EssayEditor from 'src/applicant/EssayEditor'
 import { QUESTION_TYPES } from 'src/exam/data'
 
 const formatSize = (bytes) =>
@@ -288,6 +291,61 @@ const SectionCard = ({ section, index, count, items, points }) => {
 }
 
 // isFirst / isLast: whether this is the first or last question of its part (the move buttons stop there).
+// The question statement. It is shown as it will look to applicants (formatted), and a click opens the
+// rich-text editor in its place. Only the question being edited loads an editor: a questionnaire has many
+// questions and an editor per question would make the page heavy.
+const QuestionTextField = ({ q, locked }) => {
+  const { updateQuestion } = useExam()
+  const [editing, setEditing] = useState(false)
+
+  if (editing && !locked) {
+    return (
+      <div className="mb-3">
+        <EssayEditor
+          value={toEditorHtml(q.text)}
+          ariaLabel="Question text"
+          height={200}
+          autoFocus
+          onChange={(html) => updateQuestion(q.id, { text: html })}
+        />
+        <div className="d-flex justify-content-between align-items-center mt-2">
+          <span className="small text-body-secondary">
+            Paragraphs, bold, lists and tables are kept. Longer scenario-style questions are fine.
+          </span>
+          <CButton size="sm" color="primary" onClick={() => setEditing(false)}>
+            Done
+          </CButton>
+        </div>
+      </div>
+    )
+  }
+
+  const open = () => !locked && setEditing(true)
+  return (
+    <div
+      role="button"
+      tabIndex={locked ? -1 : 0}
+      aria-label="Edit question text"
+      className={`border rounded p-3 mb-3 bg-body-tertiary ${locked ? '' : 'position-relative'}`}
+      style={{ cursor: locked ? 'default' : 'text' }}
+      onClick={open}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}
+    >
+      {hasText(q.text) ? (
+        <RichText text={q.text} plainClassName="fw-semibold" />
+      ) : (
+        <span className="fst-italic text-body-secondary">Click to enter the question…</span>
+      )}
+      {!locked && (
+        <div className="small text-primary mt-2">
+          <CIcon icon={cilPencil} size="sm" className="me-1" />
+          Edit text
+        </div>
+      )}
+    </div>
+  )
+}
+
 const QuestionCard = ({ q, index, isFirst, isLast }) => {
   const {
     selectedExam,
@@ -374,12 +432,7 @@ const QuestionCard = ({ q, index, isFirst, isLast }) => {
             />
           </div>
         </div>
-        <CFormInput
-          className="fw-semibold mb-3"
-          placeholder="Enter question statement..."
-          value={q.text}
-          onChange={(e) => updateQuestion(q.id, { text: e.target.value })}
-        />
+        <QuestionTextField q={q} locked={selectedExam.status !== 'Upcoming'} />
         {selectedExam.sections.length > 1 && (
           <div className="d-flex align-items-center gap-2 mb-3">
             <label className="small fw-semibold text-nowrap" htmlFor={`part-${q.id}`}>

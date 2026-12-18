@@ -666,6 +666,20 @@ $btn-info-bg-color: #83c1ff;
 .grading-essay th { background: var(--cui-tertiary-bg); }
 .grading-essay td > p, .grading-essay th > p { margin: 0; }
 
+// RICH TEXT EDITOR
+/* Formatted question text (paragraphs, lists, tables) wherever a question is shown. */
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text figure { margin: 0 0 0.5rem 0; }
+.rich-text p { margin: 0 0 0.6rem; }
+.rich-text ul,
+.rich-text ol { padding-left: 1.75rem; margin: 0 0 0.6rem; }
+.rich-text table { border-collapse: collapse; width: 100%; margin: 0.5rem 0 0.75rem; }
+.rich-text th,
+.rich-text td { border: 1px solid var(--cui-border-color); padding: 0.35rem 0.5rem; vertical-align: top; }
+.rich-text th { background: var(--cui-tertiary-bg); font-weight: 600; text-align: left; }
+.rich-text td > p,
+.rich-text th > p { margin: 0; }
+
 // DARK MODE
 [data-coreui-theme="dark"] {
 	.mindaam-login-card-group {

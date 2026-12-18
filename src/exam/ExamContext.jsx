@@ -367,7 +367,7 @@ export const ExamProvider = ({ children }) => {
         const section = {
           id: uid('s'),
           title: `Part ${toRoman(e.sections.length + 1)}: New Section`,
-          description: 'Enter a description for this part of the exam.',
+          description: '',
         }
         return { ...e, sections: [...e.sections, section] }
       })
@@ -448,7 +448,8 @@ export const ExamProvider = ({ children }) => {
         const i = e.questions.findIndex((q) => q.id === qid)
         if (i < 0) return e
         const clone = { ...structuredClone(e.questions[i]), id: uid('q') }
-        clone.text += ' (Copy)'
+        // formatted text ends with </p>: put the suffix inside the last paragraph so the HTML stays tidy
+        clone.text = /<\/p>\s*$/i.test(clone.text) ? clone.text.replace(/<\/p>\s*$/i, ' (Copy)</p>') : `${clone.text} (Copy)`
         const questions = [...e.questions]
         questions.splice(i + 1, 0, clone)
         return { ...e, questions }

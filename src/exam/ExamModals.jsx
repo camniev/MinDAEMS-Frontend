@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useContext } from 'react'
+import RichText from './RichText'
 import SectionBanner from './SectionBanner'
 import { headerBefore, indexSections, orderedQuestions } from './sections'
 import PropTypes from 'prop-types'
@@ -29,8 +30,6 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilClock, cilPaperPlane } from '@coreui/icons'
 import { useExam } from './ExamContext'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCircleXmark, faFileLines, faPen, faSave } from '@fortawesome/free-solid-svg-icons'
 import { AuthContext } from '../context/AuthContext'
 
 // Vite only inlines env vars that are (a) prefixed VITE_ and (b) read via
@@ -241,7 +240,7 @@ const CreateExamModal = () => {
     >
       <CForm noValidate onSubmit={submit}>
         <CModalHeader closeButton={!isSubmitting}>
-          <CModalTitle><FontAwesomeIcon icon={isEdit ? faPen : faFileLines} /> {isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
+          <CModalTitle>{isEdit ? 'Edit Examination' : 'Schedule New Examination'}</CModalTitle>
         </CModalHeader>
         <CModalBody>
           {ongoing && (
@@ -346,12 +345,12 @@ const CreateExamModal = () => {
           </CRow>
         </CModalBody>
         <CModalFooter>
-          <CButton color="danger" variant="outline" onClick={close} disabled={isSubmitting}>
-            <FontAwesomeIcon icon={faCircleXmark} /> Cancel
+          <CButton color="secondary" variant="outline" onClick={close} disabled={isSubmitting}>
+            Cancel
           </CButton>
           <CButton color="primary" type="submit" disabled={isSubmitting}>
             {isSubmitting && <CSpinner size="sm" className="me-2" />}
-            <FontAwesomeIcon icon={faSave} /> {isEdit ? 'Save Changes' : 'Save Schedule Event'}
+            {isEdit ? 'Save Changes' : 'Save Schedule Event'}
           </CButton>
         </CModalFooter>
       </CForm>
@@ -628,11 +627,13 @@ const PreviewPaper = ({ exam, onSubmit }) => {
           <CCard className="mb-3">
             <CCardBody>
               <div className="d-flex justify-content-between gap-3 mb-3">
-                <h6 className="mb-0">
-                  <span className="text-primary me-1">{i + 1}.</span>
-                  {q.text}
-                  {q.required && <span className="text-danger ms-1">*</span>}
-                </h6>
+                <div className="d-flex gap-2">
+                  <span className="text-primary fw-bold flex-shrink-0">{i + 1}.</span>
+                  <div className="flex-grow-1">
+                    <RichText text={q.text} plainClassName="fw-bold" />
+                  </div>
+                  {q.required && <span className="text-danger fw-bold flex-shrink-0">*</span>}
+                </div>
                 <CBadge color="secondary" className="align-self-start text-nowrap">
                   {q.points} Pts
                 </CBadge>

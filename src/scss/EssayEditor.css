@@ -12,7 +12,7 @@
 /* Behaves like a <textarea>: a fixed starting height, scrolling inside when the answer is longer, and a
    drag handle at the bottom-right corner to make the writing area taller (or shorter, down to the minimum). */
 .essay-editor-ck .ck-editor__editable_inline {
-  height: 240px;
+  height: var(--essay-editor-height, 240px);
   min-height: 120px;
   max-height: none;
   overflow-y: auto;
